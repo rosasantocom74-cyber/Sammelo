@@ -1372,6 +1372,7 @@ const _full=ARTISTAS_COMPLETOS.map(n=>[_nk(n),n]);
 const _EMO=/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u;
 function mainArtist(raw){
  let a=artistOf({artist:raw}).replace(/\s*VEVO$/i,'');
+ a=a.replace(/^\s*(?:feat\.?|ft\.?|featuring)\s+/i,'');
  a=a.replace(/^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\s\u200d\ufe0f]+/u,'');           // emojis al inicio
  a=a.split(_EMO)[0].replace(/[\u200d\ufe0f]/g,'');                                            // corta en el primer emoji
  a=a.replace(/\s*[\(\[\{].*$/,'').trim();                                                     // (feat. ...) [...]
