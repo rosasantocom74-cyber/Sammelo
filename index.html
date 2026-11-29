@@ -723,7 +723,8 @@ async function load(){
   sb.from('playlists').select('id,name').order('created_at'),
   fetchAll(()=>sb.from('artists').select('id,name,image_url').order('name')).catch(()=>({error:true}))]);
  /* Foto de artista: la guarda el programa de descargas una sola vez en la tabla «artists». Si la tabla no existe o no se puede leer, se usa el comportamiento anterior. */
- artImgs=null;
+ artImgs=null;artById.clear();
+ if(ar&&!ar.error)(ar.data||[]).forEach(a=>{if(a.name)artById.set(a.id,a.name)});
  if(ar&&!ar.error&&(ar.data||[]).length){artImgs=new Map();(ar.data||[]).forEach(a=>{if(!a.image_url)return;artImgs.set('i:'+a.id,a.image_url);const k='n:'+artNorm(a.name);if(!artImgs.has(k))artImgs.set(k,a.image_url)})}
  songs=(s.data||[]).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
  favs=new Set((f.data||[]).map(x=>x.song_id));lists=l.data||[];
@@ -1378,7 +1379,10 @@ function mainArtist(raw){
  const k=_nk(a);
  for(const [fk,fn] of _full){if(k===fk||k.startsWith(fk+' '))return fn}
  return a.split(/\s*(?:,|&|;|\/|\\|\+|\||·|•|×|\s[-–—]\s|\s+(?:x|feat\.?|ft\.?|featuring|con|y|and|vs\.?|with)\s+)\s*/i)[0].trim()||a}
-const artKey=s=>_nk(mainArtist(s.artist))||'artista desconocido';
+/* El artista de una canción es el de su FICHA (tabla «artists», la que arregla el programa de escritorio); si la canción no tiene ficha, se usa el texto como antes. */
+const artById=new Map();
+const artName=s=>(s.artist_id&&artById.get(s.artist_id))||mainArtist(s.artist);
+const artKey=s=>_nk(artName(s))||'artista desconocido';
 const albumOf=s=>String(s.album||s.album_name||'').trim();
 const thumbs=items=>[...new Set(items.map(s=>s.thumbnail_url).filter(Boolean))];
 const im=u=>`<img src="${esc(u)}" alt="" loading="lazy">`;
@@ -1403,7 +1407,7 @@ function cover(items,name,mode){
 const modeOf=c=>c.kind==='artist'?'round':c.kind==='mix'?'mix':'single';
 function groups(keyFn){const m=new Map();songs.forEach(s=>{const k=keyFn(s);if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(s)});return m}
 function artistsAll(){const m=new Map();
- songs.forEach(s=>{const raw=mainArtist(s.artist),k=_nk(raw)||'artista desconocido';if(!m.has(k))m.set(k,{items:[],names:{}});const e=m.get(k);e.items.push(s);e.names[raw]=(e.names[raw]||0)+1});
+ songs.forEach(s=>{const raw=artName(s),k=_nk(raw)||'artista desconocido';if(!m.has(k))m.set(k,{items:[],names:{}});const e=m.get(k);e.items.push(s);e.names[raw]=(e.names[raw]||0)+1});
  return[...m].map(([key,e])=>{const name=Object.entries(e.names).sort((a,b)=>b[1]-a[1])[0][0];return{kind:'artist',id:name,key,name,items:e.items}}).sort((a,b)=>b.items.length-a.items.length||a.name.localeCompare(b.name,'es'))}
 function albumsAll(){return[...groups(s=>albumOf(s)?albumOf(s)+'¦'+artistOf(s):'')].map(([k,items])=>({kind:'album',id:k,name:k.split('¦')[0],sub:artistOf(items[0]),items})).sort((a,b)=>a.name.localeCompare(b.name,'es'))}
 function mixesAll(){
