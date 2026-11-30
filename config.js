@@ -4,6 +4,6 @@
 // Clave: Project Settings > API Keys > "Publishable key" (empieza con sb_publishable_)
 // NUNCA pegues aquí la clave secreta (sb_secret_ o service_role).
 window.SAMMELO = {
-  url: "https://ozkyiusdhatqmnqnctpa.supabase.co",
-  key: "sb_publishable_c852O8F_W85uJdQK1eIUhQ_K44VlWwV"
+  url: "https://ahtwjwfpbsbxxwuicqdh.supabase.co",
+  key: "sb_publishable_vbZAtoKGVPw0gpjx38_Qbg_JW1Wa4oz"
 };
